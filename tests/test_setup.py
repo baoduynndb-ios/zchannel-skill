@@ -63,8 +63,33 @@ for agent in agents:
             [sys.executable, "-B", str(self.bundle / "scripts/setup.py"), "--repo", str(self.checkout), *arguments], **environment,
         )
 
+    def seed_git_exclude(self):
+        result = self.run_helper([
+            sys.executable, '-B', str(self.bundle / 'skills/zvideo-discovery/scripts/git-exclude.py'),
+            '--repo', str(self.checkout),
+        ])
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+
 
 class SetupTests(SetupFixture):
+    @unittest.skipUnless(shutil.which("lockf"), "CodeGraph needs macOS lockf")
+    def test_setup_hides_module_index(self):
+        self.seed_tools()
+        index = self.module / '.codegraph'
+        index.mkdir()
+        ignore = index / '.gitignore'
+        contents = '*\n!.gitignore\n'
+        ignore.write_text(contents)
+        (index / 'codegraph.db').write_bytes(b'fixture index')
+        result = self.setup('--tools-only')
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        status = self.run_helper(['git', 'status', '--short', '--untracked-files=all', '--', str(index)])
+        self.assertEqual(status.stdout, '')
+        self.assertEqual(ignore.read_text(), contents)
+        self.assertFalse((self.checkout / '.gitignore').exists())
+        source = self.run_helper(['git', 'check-ignore', '-q', '--', str(self.module / 'Player.swift')])
+        self.assertEqual(source.returncode, 1)
+
     def test_check_missing_install_does_not_create_cache_or_skills(self):
         result = self.setup("--check", "--agent", "codex")
         self.assertEqual(result.returncode, 1, result.stderr)
@@ -74,6 +99,7 @@ class SetupTests(SetupFixture):
 
     def test_check_ready_install_does_not_change_files(self):
         self.seed_tools()
+        self.seed_git_exclude()
         shutil.copytree(self.bundle / "skills", self.home / ".agents/skills")
         before = {str(p): (p.stat().st_mtime_ns, p.read_bytes()) for p in self.base.rglob("*") if p.is_file()}
         result = self.setup("--check", "--agent", "codex")

@@ -164,6 +164,13 @@ def main():
     if not ready:
         print("Install the missing prerequisites, then run this command again.", flush=True)
         return 1
+    print("\nLocal Git exclude", flush=True)
+    exclude_command = [sys.executable, "-B", str(BUNDLE / "skills/zvideo-discovery/scripts/git-exclude.py"), "--repo", str(repository)]
+    if arguments.check:
+        exclude_command.append("--check")
+    exclude_ready = run(exclude_command, environment, repository).returncode == 0
+    if not exclude_ready and not arguments.check:
+        raise RuntimeError("Cannot register the local CodeGraph Git exclude rule")
     print("\nPinned tools", flush=True)
     if not arguments.check:
         for command in (
@@ -172,7 +179,7 @@ def main():
         ):
             if run(command, environment, repository).returncode:
                 raise RuntimeError(f"Tool setup failed: {Path(command[0]).name}; rerun after resolving the error above")
-    ready = verify_tools(environment, repository)
+    ready = verify_tools(environment, repository) and exclude_ready
     if not arguments.tools_only:
         print("\nInstalled skills", flush=True)
         if not arguments.check and ready:

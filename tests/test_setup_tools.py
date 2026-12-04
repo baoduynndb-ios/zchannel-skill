@@ -12,6 +12,18 @@ class InstalledToolSetupTests(SetupFixture):
         )
 
     @unittest.skipUnless(shutil.which("lockf"), "CodeGraph needs macOS lockf")
+    def test_installed_helper_hides_module_index(self):
+        self.seed_tools()
+        index = self.module / '.codegraph'
+        index.mkdir()
+        (index / '.gitignore').write_text('*\n!.gitignore\n')
+        result = self.setup_tools()
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        status = self.run_helper(['git', 'status', '--short', '--untracked-files=all', '--', str(index)])
+        self.assertEqual(status.stdout, '')
+        self.assertFalse((self.checkout / '.gitignore').exists())
+
+    @unittest.skipUnless(shutil.which("lockf"), "CodeGraph needs macOS lockf")
     def test_installed_helper_prepares_both_tools_without_reinstalling_skills(self):
         self.seed_tools()
         result = self.setup_tools()
@@ -43,6 +55,7 @@ class InstalledToolSetupTests(SetupFixture):
 
     def test_explicit_cache_directory_is_used_by_both_tools(self):
         self.seed_tools()
+        self.seed_git_exclude()
         selected = self.base / 'alternate cache'
         self.cache.rename(selected)
         result = self.setup_tools('--check', '--cache-dir', str(selected))

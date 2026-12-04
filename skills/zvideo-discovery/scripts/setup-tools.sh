@@ -23,9 +23,12 @@ done
 zchannel_bootstrap "$@" --tools-only
 
 if [ "$zchannel_check" -eq 0 ]; then
+  "$ZCHANNEL_PYTHON" -B "$script_dir/git-exclude.py" --repo "$ZVIDEO_REPO_ROOT"
   echo 'Preparing CodeGraph and Superpowers...'
   "$script_dir/codegraph.sh" ensure
   "$ZCHANNEL_PYTHON" -B "$superpowers" ensure
+else
+  "$ZCHANNEL_PYTHON" -B "$script_dir/git-exclude.py" --repo "$ZVIDEO_REPO_ROOT" --check
 fi
 
 "$script_dir/codegraph.sh" check

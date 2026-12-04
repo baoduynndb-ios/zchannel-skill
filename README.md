@@ -33,6 +33,20 @@ kiểm tra riêng hai công cụ bằng:
 "$HOME/.agents/skills/zvideo-discovery/scripts/setup-tools.sh" --check
 ```
 
+Các luồng `setup.sh` và `setup-tools.sh` tự thêm rule sau vào Git exclude cục bộ:
+
+```gitignore
+/modules/ZChannel*/.codegraph/
+```
+
+Script lấy đường dẫn bằng `git rev-parse --git-path info/exclude`, nên hỗ trợ
+cả checkout thường và linked worktree. Nó giữ nguyên các rule sẵn có, không
+thêm trùng khi chạy lại và không sửa `.gitignore` được commit trong repo.
+Index CodeGraph vẫn được lưu trong module nhưng các file untracked bên trong
+không hiện ở `git status`. `--check` chỉ kiểm tra rule, báo lỗi nếu thiếu và
+không ghi vào Git metadata. Với linked worktree, Git có thể dùng chung file
+exclude với các worktree của cùng clone.
+
 Máy macOS mới chạy một lệnh, với đường dẫn checkout ZaloApp đã có:
 
 ```sh
