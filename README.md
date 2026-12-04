@@ -12,19 +12,32 @@ metadata, script và tài liệu đi kèm của từng skill.
 
 ## Setup skill và công cụ
 
+Máy macOS mới chạy một lệnh, với đường dẫn checkout ZaloApp đã có:
+
 ```sh
-git clone https://github.com/baoduynndb-ios/zchannel-skill.git
-cd zchannel-skill
+curl -fsSL https://raw.githubusercontent.com/baoduynndb-ios/zchannel-skill/main/install.sh | /bin/bash -s -- --repo /absolute/path/to/ZaloApp
+```
+
+Lệnh dùng `curl` và `tar` có sẵn trên macOS để tải bộ setup. Script tự cài
+Homebrew nếu cần, rồi cài hoặc nâng Python `3.9+`, Node `22.20.0+` kèm npm/npx,
+Git và ripgrep khi còn thiếu hoặc chưa đủ phiên bản. Homebrew dùng installer
+[chính thức](https://github.com/Homebrew/install), có thể yêu cầu mật khẩu quản
+trị macOS và cài Command Line Tools trong cùng lần chạy. Máy cần kết nối Internet
+và phiên bản macOS được Homebrew hỗ trợ.
+
+Nếu đã có bản clone, chạy trực tiếp:
+
+```sh
 ./setup.sh --repo /absolute/path/to/ZaloApp
 ```
 
 Mặc định script cài hoặc cập nhật 3 skill global cho cả Codex, Claude Code và
-Antigravity, chuẩn bị CodeGraph
-`1.6.2` và 8 workflow Superpowers `7.0.1` đã ghim, rồi kiểm tra lại phiên bản,
+Antigravity, chuẩn bị CodeGraph `1.6.2` và 8 workflow Superpowers `7.0.1` đã
+ghim, rồi kiểm tra lại phiên bản,
 hash cache và toàn bộ file skill được cài. Chạy lại sẽ tái sử dụng cache hợp lệ.
-Các tool nền tảng cần có sẵn: Python `3.9+`, Node `22.20.0+`, npm/npx, Git,
-ripgrep và các tiện ích macOS mà script liệt kê. Nếu thiếu Node/Python/ripgrep,
-có thể chuẩn bị bằng `brew install node python ripgrep`.
+Nguồn skill khi cài qua `install.sh` được ghi là repo GitHub để các lần cập nhật
+không phụ thuộc thư mục tải tạm. Script bổ sung PATH cho lần chạy hiện tại và
+tìm cả Homebrew chưa có trên PATH. Refresh danh sách skill của agent sau khi cài.
 
 Chọn riêng agent, hoặc cài theo project thay vì global:
 
@@ -33,7 +46,7 @@ Chọn riêng agent, hoặc cài theo project thay vì global:
 ./setup.sh --repo /absolute/path/to/ZaloApp --project
 ```
 
-Kiểm tra hiện trạng, không cài đặt, tải xuống hay refresh index:
+Kiểm tra hiện trạng từ bản clone local, không cài đặt, tải xuống hay refresh index:
 
 ```sh
 ./setup.sh --repo /absolute/path/to/ZaloApp --check
@@ -45,7 +58,12 @@ exit `1` nếu thiếu tool bắt buộc, sai phiên bản/hash, hoặc skill đ
 file hay khác bản bundle đang kiểm tra. Các tích hợp có điều kiện được báo
 `OPTIONAL` riêng và không làm thất bại phần core setup.
 
-`--tools-only` chuẩn bị CodeGraph/Superpowers mà giữ nguyên các skill đã cài.
+`--check` hoạt động ngay cả khi thiếu Python hoặc Homebrew: bootstrap báo thiếu
+và trả lỗi mà không cài gì. `install.sh` qua mạng không nhận `--check`; dùng
+`setup.sh --check` từ bản clone local để giữ đúng chế độ chỉ đọc.
+
+`--tools-only` chuẩn bị CodeGraph/Superpowers mà giữ nguyên các skill đã cài;
+bootstrap chỉ cần Python, Git và ripgrep trong chế độ này.
 `--cache-dir /absolute/path` chọn cache ngoài checkout; khi không truyền, helper
 dùng `ZVIDEO_AGENT_CACHE_DIR`, `XDG_CACHE_HOME` hoặc cache mặc định trên macOS.
 Khi dùng cache tùy chỉnh cho workflow sau này, đặt `ZVIDEO_AGENT_CACHE_DIR` thành
@@ -117,8 +135,9 @@ export ZVIDEO_SKILLS="$HOME/.agents/skills"
 python3 "$ZVIDEO_SKILLS/zvideo-implementation/scripts/superpowers.py" load using-superpowers
 ```
 
-Điều kiện sử dụng: Node.js 22.20.0+/npm để chạy `npx`; Git, Python 3.9+, ripgrep; `curl`
-và `lockf` cho helper CodeGraph. Workflow iOS vẫn dùng toolchain và mạng nội bộ
+Runtime dùng Node.js 22.20.0+/npm, Git, Python 3.9+ và ripgrep; setup tự chuẩn bị
+các công cụ này. Các tiện ích macOS `curl`, `tar` và `lockf` phục vụ bootstrap
+và helper CodeGraph. Workflow iOS vẫn dùng toolchain và mạng nội bộ
 của ZaloApp. Bundle này dành cho môi trường macOS/iOS hiện tại.
 
 CodeGraph ghim phiên bản `1.6.2`. Superpowers ghim `7.0.1`, commit
@@ -144,7 +163,9 @@ Claude Code và Antigravity trong project tạm ở cả chế độ copy và sy
 đối chiếu toàn bộ file đi kèm và chạy helper từ bản đã cài. Kiểm tra lại với
 CLI thật bằng các lệnh local ở trên trước mỗi lần phát hành.
 Test setup còn kiểm tra chế độ chỉ đọc, phạm vi global/project, các agent,
-Node cũ, cache sai và lỗi cài đặt.
+Node cũ, cache sai và lỗi cài đặt. Các nhánh bootstrap máy mới dùng Homebrew,
+sudo và tải xuống giả lập trong thư mục tạm để tránh thay đổi công cụ hệ thống
+của máy chạy test.
 
 Không cần phát hành package npm riêng vì `npx` chạy CLI `skills`, còn skill
 được lấy từ repo GitHub ở trên.

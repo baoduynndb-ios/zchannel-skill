@@ -176,7 +176,8 @@ def main():
     if not arguments.tools_only:
         print("\nInstalled skills", flush=True)
         if not arguments.check and ready:
-            command = [commands["npx"], "--yes", SKILLS_CLI, "add", str(BUNDLE), "--skill", "*", "--yes"]
+            source = os.environ.get("ZCHANNEL_SKILLS_SOURCE") or str(BUNDLE)
+            command = [commands["npx"], "--yes", SKILLS_CLI, "add", source, "--skill", "*", "--yes"]
             for agent in agents:
                 command.extend(("--agent", agent))
             if not arguments.project:

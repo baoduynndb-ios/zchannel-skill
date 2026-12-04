@@ -39,7 +39,7 @@ class HelperFixture(unittest.TestCase):
         self.cache = self.base / "tool cache"
         self.environment = {
             key: value for key, value in os.environ.items()
-            if not key.startswith(("ZVIDEO_", "CODEGRAPH_", "GIT_"))
+            if not key.startswith(("ZVIDEO_", "ZCHANNEL_", "CODEGRAPH_", "GIT_"))
         }
         self.environment.update(ZVIDEO_AGENT_CACHE_DIR=str(self.cache), PYTHONDONTWRITEBYTECODE="1")
 

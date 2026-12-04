@@ -60,7 +60,7 @@ for agent in agents:
 
     def setup(self, *arguments, **environment):
         return self.run_helper(
-            [str(self.bundle / "setup.sh"), "--repo", str(self.checkout), *arguments], **environment,
+            [sys.executable, "-B", str(self.bundle / "scripts/setup.py"), "--repo", str(self.checkout), *arguments], **environment,
         )
 
     def test_check_missing_install_does_not_create_cache_or_skills(self):
