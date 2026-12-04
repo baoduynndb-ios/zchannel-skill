@@ -1,0 +1,28 @@
+{
+  "source": "ZaloApp/modules/ZChannel/.agents/skills",
+  "base_commit": "715e6956df5ce4c6dfc8ed3426cc22d17f2762c5",
+  "skills": [
+    "zvideo-discovery",
+    "zvideo-implementation",
+    "zvideo-technical-planning"
+  ],
+  "source_sha256": {
+    "zvideo-discovery/SKILL.md": "ead9a335dbd3aabc6e5b1257b5d6caedbfdc9da88dd070316692f53b62b495d0",
+    "zvideo-discovery/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
+    "zvideo-discovery/scripts/codegraph.sh": "0b5825733a997005f15774286ff76b85b1fc2d00b9cc250c0beb2a690c0016e7",
+    "zvideo-discovery/scripts/zrg.sh": "711e5ecf1d27af8091f280749d6480e3063399753e8464add9b007cb0dc75883",
+    "zvideo-implementation/SKILL.md": "dcdb3c41452684a3bf54a8cd933e097a369927d9b77d8a9fbcd2f0f0efff9922",
+    "zvideo-implementation/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
+    "zvideo-implementation/references/superpowers-zvideo.md": "57edc8c32f293bfe706eb9ed33a365acb0dc440abe5598681d5286475cb8f2e2",
+    "zvideo-implementation/scripts/superpowers.py": "bff06963e4df77e4123473218a96790d858b5bba9ee43a281594272e113192c3",
+    "zvideo-technical-planning/SKILL.md": "06c9af3a6d6404ef79e35f26050d10bb40aca7661acb98c9a2d7fcd790e5575d",
+    "zvideo-technical-planning/agents/openai.yaml": "70f85f9b31bf0e941b2f2f8f589dd6f13265c38970e69667b9474be9eb95cd4e",
+    "zvideo-technical-planning/references/decisions.md": "9ae2617aa6f407698761daf2a5ca9a5eaa06c9e2a3b8f94419d660dae251f69b",
+    "zvideo-technical-planning/references/grilling.md": "6bf51c8968a4f86a06d04a8bea8713e915db4decc628941229379917874728d8"
+  },
+  "adaptations": [
+    "Resolve target checkout independently of installed skill location",
+    "Resolve helper paths from installed skill directories",
+    "Keep task decision memory in the target checkout; omit task history from the distribution seed"
+  ]
+}
