@@ -85,7 +85,7 @@ elif args[0] in ('install', 'reinstall'):
     def run_bootstrap(self, *arguments, **environment):
         return subprocess.run(
             ["/bin/sh", "-eu", "-c", '. "$1"; shift; zchannel_bootstrap "$@"', "bootstrap",
-             str(ROOT / "scripts/bootstrap.sh"), "--repo", str(self.checkout), *arguments],
+             str(ROOT / "skills/zvideo-discovery/scripts/bootstrap.sh"), "--repo", str(self.checkout), *arguments],
             env={**self.environment, **environment}, capture_output=True, text=True, timeout=15,
         )
 

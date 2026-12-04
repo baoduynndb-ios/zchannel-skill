@@ -12,6 +12,27 @@ metadata, script và tài liệu đi kèm của từng skill.
 
 ## Setup skill và công cụ
 
+Trong Terminal đang ở checkout ZaloApp và đã có Node/npm, chạy một lệnh để cài
+skill rồi tự chuẩn bị cả CodeGraph và Superpowers:
+
+```sh
+npx skills add baoduynndb-ios/zchannel-skill --skill '*' -g -a codex -a claude-code -a antigravity -y && "$HOME/.agents/skills/zvideo-discovery/scripts/setup-tools.sh"
+```
+
+`skills add` chỉ cài file skill; CLI không chạy hook cài đặt của repo. Phần sau
+`&&` chạy setup được đóng gói trong skill ngay khi bước cài skill thành công.
+Nó tìm checkout hiện tại, tự chuẩn bị Python/Git/ripgrep nếu thiếu, tải hoặc
+dùng lại CodeGraph `1.6.2` và Superpowers `7.0.1`, rồi kiểm tra cả hai. Không cần
+chạy các lệnh `ensure` riêng. Lệnh này cài global cho cả ba agent.
+
+Nếu đang ở nơi khác, thêm `--repo /absolute/path/to/ZaloApp` sau `setup-tools.sh`.
+Helper cũng nhận `--cache-dir /absolute/path` và `--check`. Sau khi đã cài skill,
+kiểm tra riêng hai công cụ bằng:
+
+```sh
+"$HOME/.agents/skills/zvideo-discovery/scripts/setup-tools.sh" --check
+```
+
 Máy macOS mới chạy một lệnh, với đường dẫn checkout ZaloApp đã có:
 
 ```sh
@@ -86,7 +107,7 @@ npx skills add baoduynndb-ios/zchannel-skill --skill '*' -g -a codex
 Chọn nhiều agent trong cùng một lần cài:
 
 ```sh
-npx skills add baoduynndb-ios/zchannel-skill --skill '*' -g -a codex -a claude-code -a antigravity
+npx skills add baoduynndb-ios/zchannel-skill --skill '*' -g -a codex -a claude-code -a antigravity -y && "$HOME/.agents/skills/zvideo-discovery/scripts/setup-tools.sh"
 ```
 
 Có thể dùng URL HTTPS hoặc SSH:
@@ -143,7 +164,8 @@ của ZaloApp. Bundle này dành cho môi trường macOS/iOS hiện tại.
 CodeGraph ghim phiên bản `1.6.2`. Superpowers ghim `7.0.1`, commit
 `2ce8aa15d05bd57213e6f746f953aafb7ded7a8b`. Helper tải công cụ khi workflow cần
 và lưu ngoài checkout: `~/Library/Caches/ZVideoAgentTools`, hoặc đường dẫn
-tuyệt đối qua `ZVIDEO_AGENT_CACHE_DIR`. Lệnh `npx skills add` chỉ cài bộ skill.
+tuyệt đối qua `ZVIDEO_AGENT_CACHE_DIR`. Lệnh `npx skills add` đứng riêng chỉ cài
+bộ skill; lệnh ghép với `setup-tools.sh` ở trên chuẩn bị cả hai công cụ ngay.
 
 Quyết định theo task được lưu trong checkout đích theo
 [quy tắc lưu memory](skills/zvideo-technical-planning/references/memory.md).

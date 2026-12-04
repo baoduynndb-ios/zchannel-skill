@@ -25,8 +25,8 @@ class InstallerTests(unittest.TestCase):
         self.curl_log = self.base / 'curl.json'
         self.archive = self.base / 'source.tar.gz'
         source = self.base / 'zchannel-skill-main'
-        (source / 'scripts').mkdir(parents=True)
-        (source / 'scripts/bootstrap.sh').touch()
+        (source / 'skills/zvideo-discovery/scripts').mkdir(parents=True)
+        (source / 'skills/zvideo-discovery/scripts/bootstrap.sh').touch()
         setup = source / 'setup.sh'
         setup.write_text(f'#!{sys.executable}\n' +
                          'import json, os, pathlib, sys\n' +

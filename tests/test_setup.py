@@ -8,7 +8,7 @@ import unittest
 from test_helpers import HelperFixture, ROOT
 
 
-class SetupTests(HelperFixture):
+class SetupFixture(HelperFixture):
     def setUp(self):
         super().setUp()
         self.bundle = self.base / "bundle"
@@ -63,6 +63,8 @@ for agent in agents:
             [sys.executable, "-B", str(self.bundle / "scripts/setup.py"), "--repo", str(self.checkout), *arguments], **environment,
         )
 
+
+class SetupTests(SetupFixture):
     def test_check_missing_install_does_not_create_cache_or_skills(self):
         result = self.setup("--check", "--agent", "codex")
         self.assertEqual(result.returncode, 1, result.stderr)

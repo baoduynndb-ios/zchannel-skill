@@ -23,7 +23,7 @@ curl --fail --silent --show-error --location --retry 2 --connect-timeout 15 --ma
   -o "$staging/bundle.tar.gz"
 tar -xzf "$staging/bundle.tar.gz" -C "$staging"
 bundle="$staging/zchannel-skill-main"
-[ -f "$bundle/setup.sh" ] && [ -f "$bundle/scripts/bootstrap.sh" ] || {
+[ -f "$bundle/setup.sh" ] && [ -f "$bundle/skills/zvideo-discovery/scripts/bootstrap.sh" ] || {
   echo 'Downloaded archive is not a complete ZChannel skill bundle.' >&2
   exit 1
 }

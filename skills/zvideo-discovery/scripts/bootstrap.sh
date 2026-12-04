@@ -30,6 +30,11 @@ zchannel_parse_options() {
         [ "$#" -ge 2 ] && [ -n "$2" ] || { echo "$1 needs a value." >&2; return 1; }
         case "$1" in
           --repo) zchannel_repo=$2 ;;
+          --cache-dir)
+            case "$2" in /*) ;; *) echo '--cache-dir must be absolute.' >&2; return 1 ;; esac
+            ZVIDEO_AGENT_CACHE_DIR=$2
+            export ZVIDEO_AGENT_CACHE_DIR
+            ;;
           --agent)
             case "$2" in codex|claude-code|antigravity) ;; *) echo "Unsupported agent: $2" >&2; return 1 ;; esac
             ;;
@@ -37,7 +42,11 @@ zchannel_parse_options() {
         shift
         ;;
       --repo=*) zchannel_repo=${1#--repo=} ;;
-      --agent=codex|--agent=claude-code|--agent=antigravity|--cache-dir=*) ;;
+      --agent=codex|--agent=claude-code|--agent=antigravity) ;;
+      --cache-dir=/*)
+        ZVIDEO_AGENT_CACHE_DIR=${1#--cache-dir=}
+        export ZVIDEO_AGENT_CACHE_DIR
+        ;;
       *) echo "Unknown option: $1" >&2; return 1 ;;
     esac
     shift
