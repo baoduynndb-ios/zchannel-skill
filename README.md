@@ -10,6 +10,53 @@ metadata, script và tài liệu đi kèm của từng skill.
 | `zvideo-technical-planning` | Khảo sát code và lập kế hoạch business/technical ngay trong chat |
 | `zvideo-implementation` | Implement, sửa lỗi, refactor; áp dụng discovery, Superpowers và quy tắc ZBuck |
 
+## Setup skill và công cụ
+
+```sh
+git clone https://github.com/baoduynndb-ios/zchannel-skill.git
+cd zchannel-skill
+./setup.sh --repo /absolute/path/to/ZaloApp
+```
+
+Mặc định script cài hoặc cập nhật 3 skill global cho cả Codex, Claude Code và
+Antigravity, chuẩn bị CodeGraph
+`1.6.2` và 8 workflow Superpowers `7.0.1` đã ghim, rồi kiểm tra lại phiên bản,
+hash cache và toàn bộ file skill được cài. Chạy lại sẽ tái sử dụng cache hợp lệ.
+Các tool nền tảng cần có sẵn: Python `3.9+`, Node `22.20.0+`, npm/npx, Git,
+ripgrep và các tiện ích macOS mà script liệt kê. Nếu thiếu Node/Python/ripgrep,
+có thể chuẩn bị bằng `brew install node python ripgrep`.
+
+Chọn riêng agent, hoặc cài theo project thay vì global:
+
+```sh
+./setup.sh --repo /absolute/path/to/ZaloApp --agent codex
+./setup.sh --repo /absolute/path/to/ZaloApp --project
+```
+
+Kiểm tra hiện trạng, không cài đặt, tải xuống hay refresh index:
+
+```sh
+./setup.sh --repo /absolute/path/to/ZaloApp --check
+./setup.sh --repo /absolute/path/to/ZaloApp --check --tools-only
+```
+
+Dùng lại cùng `--agent`/`--project` khi kiểm tra phạm vi đã cài. `--check` trả
+exit `1` nếu thiếu tool bắt buộc, sai phiên bản/hash, hoặc skill đã cài thiếu
+file hay khác bản bundle đang kiểm tra. Các tích hợp có điều kiện được báo
+`OPTIONAL` riêng và không làm thất bại phần core setup.
+
+`--tools-only` chuẩn bị CodeGraph/Superpowers mà giữ nguyên các skill đã cài.
+`--cache-dir /absolute/path` chọn cache ngoài checkout; khi không truyền, helper
+dùng `ZVIDEO_AGENT_CACHE_DIR`, `XDG_CACHE_HOME` hoặc cache mặc định trên macOS.
+Khi dùng cache tùy chỉnh cho workflow sau này, đặt `ZVIDEO_AGENT_CACHE_DIR` thành
+cùng đường dẫn đó trong môi trường của agent. Index CodeGraph của từng module
+được tạo/refresh khi workflow chạy query đầu tiên.
+
+Script kiểm tra thêm `orca`, `codex`, `agy`, `yq`, `xcrun` và các skill companion
+theo workflow. Orca/Antigravity CLI do môi trường Orca cung cấp; các skill `z*`
+và ZBuck lấy từ checkout ZaloApp. Việc cấu hình agent, tài khoản dịch vụ và token
+tiếp tục theo hướng dẫn của môi trường tương ứng.
+
 ## Cài từ Git
 
 Repo phân phối: [baoduynndb-ios/zchannel-skill](https://github.com/baoduynndb-ios/zchannel-skill).
@@ -70,7 +117,7 @@ export ZVIDEO_SKILLS="$HOME/.agents/skills"
 python3 "$ZVIDEO_SKILLS/zvideo-implementation/scripts/superpowers.py" load using-superpowers
 ```
 
-Điều kiện sử dụng: Node.js/npm để chạy `npx`; Git, Python 3.9+, ripgrep; `curl`
+Điều kiện sử dụng: Node.js 22.20.0+/npm để chạy `npx`; Git, Python 3.9+, ripgrep; `curl`
 và `lockf` cho helper CodeGraph. Workflow iOS vẫn dùng toolchain và mạng nội bộ
 của ZaloApp. Bundle này dành cho môi trường macOS/iOS hiện tại.
 
@@ -96,6 +143,8 @@ Các test không tải CodeGraph/Superpowers và không build app iOS. Bản đ�
 Claude Code và Antigravity trong project tạm ở cả chế độ copy và symlink,
 đối chiếu toàn bộ file đi kèm và chạy helper từ bản đã cài. Kiểm tra lại với
 CLI thật bằng các lệnh local ở trên trước mỗi lần phát hành.
+Test setup còn kiểm tra chế độ chỉ đọc, phạm vi global/project, các agent,
+Node cũ, cache sai và lỗi cài đặt.
 
 Không cần phát hành package npm riêng vì `npx` chạy CLI `skills`, còn skill
 được lấy từ repo GitHub ở trên.

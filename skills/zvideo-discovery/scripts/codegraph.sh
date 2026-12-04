@@ -29,25 +29,17 @@ case "$cache_root" in
     exit 1
     ;;
 esac
-mkdir -p "$cache_root"
-cache_root=$(CDPATH= cd -- "$cache_root" && pwd -P)
-case "$cache_root" in
-  "$repo_root"|"$repo_root"/*)
-    echo 'ZVideo agent cache must be outside the repository so ZBuck cannot scan installed tools.' >&2
-    exit 1
-    ;;
-esac
 install_root="$cache_root/codegraph"
 cli="$install_root/bin/codegraph"
 expected_version=1.6.2
 
 case "${1:-}" in
-  ensure|prepare|prepare-all|explore|_install-cli|_prepare-locked|_explore-locked)
+  check|ensure|prepare|prepare-all|explore|_install-cli|_prepare-locked|_explore-locked)
     action=$1
     shift
     ;;
   *)
-    echo 'usage: codegraph.sh ensure | prepare <module> | prepare-all | explore <module> <query>' >&2
+    echo 'usage: codegraph.sh check | ensure | prepare <module> | prepare-all | explore <module> <query>' >&2
     exit 2
     ;;
 esac
@@ -64,7 +56,6 @@ module_path() {
   esac
 }
 
-mkdir -p "$install_root/bin" "$install_root/locks" "$install_root/tmp"
 export TMPDIR="$install_root/tmp"
 export CODEGRAPH_TELEMETRY=0 DO_NOT_TRACK=1 CODEGRAPH_NO_UPDATE_CHECK=1
 export CODEGRAPH_DIR=.codegraph
@@ -183,6 +174,12 @@ case "$action" in
 esac
 
 case "$action" in
+  check)
+    [ "$#" -eq 0 ] || { echo 'check takes no arguments' >&2; exit 2; }
+    check_cli_version
+    printf '%s\n' "$expected_version"
+    exit
+    ;;
   ensure)
     [ "$#" -eq 0 ] || { echo 'ensure takes no arguments' >&2; exit 2; }
     ;;
@@ -199,6 +196,15 @@ case "$action" in
     ;;
 esac
 
+mkdir -p "$cache_root"
+created_cache_root=$(CDPATH= cd -- "$cache_root" && pwd -P)
+case "$created_cache_root" in
+  "$repo_root"|"$repo_root"/*)
+    echo 'ZVideo agent cache must be outside the repository so ZBuck cannot scan installed tools.' >&2
+    exit 1
+    ;;
+esac
+mkdir -p "$install_root/bin" "$install_root/locks" "$install_root/tmp"
 ensure_cli
 
 case "$action" in

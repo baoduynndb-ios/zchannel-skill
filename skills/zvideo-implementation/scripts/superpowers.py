@@ -184,10 +184,15 @@ def verify(root):
             raise RuntimeError(f"Cached Superpowers file changed or is missing: {path}")
 
 
-def ensure(repository):
+def installation_paths(repository):
     cache_root = user_cache_root(repository)
     runtime = scoped(cache_root / "superpowers", cache_root)
     root = scoped(runtime / "versions" / REVISION, cache_root)
+    return cache_root, runtime, root
+
+
+def ensure(repository):
+    cache_root, runtime, root = installation_paths(repository)
     runtime.mkdir(parents=True, exist_ok=True)
     scratch_root = scoped(runtime / "tmp", cache_root)
     scratch_root.mkdir(exist_ok=True)
@@ -221,13 +226,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("ensure")
+    commands.add_parser("check")
     commands.add_parser("list")
     load = commands.add_parser("load")
     load.add_argument("skill", choices=SKILLS)
     arguments = parser.parse_args()
     script = Path(__file__).resolve()
     adapter = script.parent.parent / "references/superpowers-zvideo.md"
-    root, installed_now = ensure(repository_root())
+    repository = repository_root()
+    if arguments.command == "check":
+        _, _, root = installation_paths(repository)
+        verify(root)
+        installed_now = False
+    else:
+        root, installed_now = ensure(repository)
     if arguments.command == "load":
         skill_file = root / "skills" / arguments.skill / "SKILL.md"
         print(f"Superpowers {VERSION}, revision {REVISION}\nSource file: {skill_file}\n")

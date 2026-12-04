@@ -18,7 +18,7 @@ WORKFLOWS = (
 )
 
 
-class RelocatedHelpers(unittest.TestCase):
+class HelperFixture(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="zchannel skill test ")
         self.addCleanup(self.temporary.cleanup)
@@ -49,6 +49,25 @@ class RelocatedHelpers(unittest.TestCase):
             capture_output=True, text=True, timeout=10,
         )
 
+    def seed_superpowers_cache(self):
+        runtime = self.cache / "superpowers/versions" / REVISION
+        runtime.mkdir(parents=True)
+        files = {"LICENSE": "fixture license\n"}
+        files.update({f"skills/{name}/SKILL.md": f"# Fixture {name}\n" for name in WORKFLOWS})
+        for name, content in files.items():
+            path = runtime / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+        manifest = {
+            "source": "https://github.com/obra/superpowers", "version": "7.0.1",
+            "revision": REVISION, "skills": list(WORKFLOWS),
+            "files": {name: hashlib.sha256((runtime / name).read_bytes()).hexdigest() for name in files},
+        }
+        (runtime / "installed.json").write_text(json.dumps(manifest))
+        return runtime
+
+
+class RelocatedHelpers(HelperFixture):
     def test_search_uses_callers_checkout_after_relocation(self):
         result = self.run_helper([str(self.zrg), "PortablePlayer", "modules/ZChannelVideoPlayer"])
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -149,23 +168,6 @@ class RelocatedHelpers(unittest.TestCase):
             ["sync", str(self.module)],
             ["explore", "--path", str(self.module), "--", "--path=outside"],
         ])
-
-    def seed_superpowers_cache(self):
-        runtime = self.cache / "superpowers/versions" / REVISION
-        runtime.mkdir(parents=True)
-        files = {"LICENSE": "fixture license\n"}
-        files.update({f"skills/{name}/SKILL.md": f"# Fixture {name}\n" for name in WORKFLOWS})
-        for name, content in files.items():
-            path = runtime / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(content)
-        manifest = {
-            "source": "https://github.com/obra/superpowers", "version": "7.0.1",
-            "revision": REVISION, "skills": list(WORKFLOWS),
-            "files": {name: hashlib.sha256((runtime / name).read_bytes()).hexdigest() for name in files},
-        }
-        (runtime / "installed.json").write_text(json.dumps(manifest))
-        return runtime
 
     def test_superpowers_loads_cached_bootstrap_with_relocated_adapter(self):
         self.seed_superpowers_cache()
