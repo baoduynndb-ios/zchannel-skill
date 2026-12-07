@@ -33,9 +33,13 @@ architecture request, select zvideo-technical-planning, which uses this
 discovery workflow. For any requested code change, select
 zvideo-implementation, which includes discovery before editing.
 
-For a requested Graphify map or graph path, use
-[zvideo-graphify](../zvideo-graphify/SKILL.md) as a companion. CodeGraph remains
-the default discovery tool; do not build both indexes for routine lookups.
+CodeGraph remains the default discovery tool. For a requested map/path, or
+when planning or implementation needs graph traversal of architecture,
+dependencies or a multi-component flow beyond focused discovery, select
+[zvideo-graphify](../zvideo-graphify/SKILL.md#choose-the-tool) automatically.
+The user does not need to name the tool. Follow its graph reuse and freshness
+rules; do not build both indexes for routine lookups or repeat sufficient
+evidence already gathered in this task.
 
 ## Scoped tool use
 

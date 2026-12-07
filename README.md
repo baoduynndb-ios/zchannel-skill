@@ -190,8 +190,23 @@ bộ skill; lệnh ghép với `setup-tools.sh` ở trên chuẩn bị cả ba c
 [Graphify](https://github.com/Graphify-Labs/graphify) bổ sung graph HTML,
 query và đường đi giữa các node; CodeGraph tiếp tục là mặc định cho discovery
 symbol/caller và các luồng plan/implement hiện có. Không chạy cả hai index cho
-mọi câu hỏi đơn giản. Graphify là skill riêng `zvideo-graphify`, chỉ dùng khi
-cần Graphify hoặc một bản đồ/truy vấn graph.
+mọi câu hỏi đơn giản. Agent tự chọn skill companion `zvideo-graphify` khi cần
+bản đồ/đường đi hoặc khi planning/implementation cần phân tích kiến trúc,
+phụ thuộc hay luồng qua nhiều thành phần bằng graph mà discovery tập trung
+chưa trả lời được. Người dùng không cần nhắc tên Graphify hay gọi skill thủ công.
+
+Planning và implementation giữ CodeGraph/Superpowers theo workflow hiện có.
+Graphify dùng lại graph và kết quả query còn phù hợp từ discovery hoặc planning;
+không build lại chỉ vì chuyển sang implementation hoặc bàn giao worker. Khi
+source liên quan thay đổi (kể cả edit chưa commit), agent coi kết quả graph là
+cũ và chỉ build lại module cần dùng trước query hoặc khi cần bản đồ mới. Graph
+thiếu hoặc chưa xác định được độ mới cũng được build trước khi query.
+
+Brief cho worker mang theo checkout/module, đường dẫn helper/graph, query và
+kết quả liên quan, độ mới của source và giới hạn parse/coverage. Báo cáo nêu
+Graphify đã được dùng thế nào, lý do build lại hoặc dùng cache và link HTML
+đã tạo nếu file tồn tại; lỗi helper được ghi rõ và tiếp tục khảo sát source
+trong phạm vi có thể. Graph không thay thế kiểm tra affected modules/build/test.
 
 Bundle cài package PyPI `graphifyy==0.9.127` trong
 `<tool-cache>/graphify/versions/0.9.127/`, xác thực SHA-256 của wheel gốc khi

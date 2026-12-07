@@ -1,6 +1,6 @@
 interface:
   display_name: "ZVideo Technical Planning"
-  short_description: "ZVideo plans using CodeGraph and Superpowers."
-  default_prompt: "Plan this Vertical/ZVideo feature, extension, refactor, or architecture change with the fixed outline, Mermaid flowchart, and CodeGraph/Superpowers evidence."
+  short_description: "ZVideo plans with scoped discovery and optional Graphify."
+  default_prompt: "Use $zvideo-technical-planning to plan this Vertical/ZVideo change with the fixed outline, Mermaid flowchart and CodeGraph/Superpowers evidence; use Graphify when relationship analysis needs it."
 policy:
   allow_implicit_invocation: true

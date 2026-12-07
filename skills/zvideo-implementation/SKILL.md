@@ -5,7 +5,8 @@ description: >
   Vertical/ZVideo family (the nine ZChannel modules). Use for code-change
   requests; plan-only feature, extension, refactor or architecture requests use
   zvideo-technical-planning, and source-only questions use zvideo-discovery.
-  Apply scoped Superpowers, CodeGraph discovery, Orca delegation and ZBuck rules.
+  Apply scoped Superpowers, CodeGraph discovery, conditional Graphify analysis,
+  Orca delegation and ZBuck rules.
 ---
 
 # Vertical/ZVideo Implementation
@@ -156,8 +157,13 @@ discovery results. In each brief, provide the actual absolute installed paths to
 ask the worker to read and follow them. Pass the current plan, user requirements,
 relevant CodeGraph output/source references, bounded module/file ownership and
 the expected result. Tell workers to reuse fresh discovery and avoid writing
-plan/spec files unless requested. The coordinator combines results and resolves
-integration. If Orca is unavailable, report that and do not claim a handoff
+plan/spec files unless requested. If Graphify informed the work, include its
+absolute skill/helper paths, checkout/module and graph paths, actual queries
+and relevant results, source freshness and known parse/coverage limits as
+described by [zvideo-graphify](../zvideo-graphify/SKILL.md). Workers reuse the
+evidence while it remains applicable rather than rebuilding on handoff.
+The coordinator combines results and resolves integration. If Orca is
+unavailable, report that and do not claim a handoff
 occurred.
 
 ## Keep discovery and checks proportional
@@ -178,6 +184,25 @@ occurred.
   Repeat it only after a material change alters scope.
 - Check known callers/conformers once after integration, then verify the final
   diff. Avoid broad repeated scans after each edit.
+
+## Select Graphify when implementation needs relationship analysis
+
+Apply [zvideo-graphify](../zvideo-graphify/SKILL.md#choose-the-tool) automatically
+when implementing or debugging a change needs a graph path/map of dependencies,
+ownership or data flow across several components, and focused discovery has
+not already answered that relationship question. Also select it for an explicit
+graph/map/path request. The user need not name the tool; a small local fix or
+symbol/caller lookup does not require an additional graph build.
+
+Reuse the plan's applicable graph and query results. Follow the companion's
+freshness rules, including uncommitted edits: treat results as stale when
+relevant source changes and rebuild only the needed module before querying
+again or producing an updated map. Do not rebuild merely because implementation began
+or after every edit. Confirm graph claims in current source and keep separate
+module graphs' cross-module and Swift/ObjC runtime coverage limits explicit.
+On Graphify failure, report the command/error and continue scoped source
+discovery where possible. Graph output does not replace the required CodeGraph,
+Superpowers or affected-module/build/test checks.
 
 ## Superpowers workflows
 
@@ -291,6 +316,9 @@ Include a concise Vertical/ZVideo Reuse Report, scaled to the task:
 - Decision: what was reused, extended or created, and the reason.
 - Superpowers: relevant workflows actually loaded, and the inline plan or
   implementation outcome; loading a workflow alone does not prove completion.
+- Graphify, when used or attempted: module, actual queries/results, reused or
+  rebuilt graph and reason, source freshness (including whether edits made it
+  stale), existing HTML link, and parse/coverage limits or helper failure.
 - Validation: source-search method; graph scope/freshness if used; affected
   modules; build/test commands and actual results, or not run.
 - Remaining risks: lifecycle, dependency or coverage gaps.

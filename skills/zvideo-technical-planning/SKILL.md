@@ -4,7 +4,8 @@ description: >-
   Survey Vertical/ZVideo source and produce a complete, consistently structured
   inline business and technical plan. For every plan, use module-local
   CodeGraph and the relevant Superpowers planning workflow, ask questions with
-  recommended answers, and reuse confirmed planning decisions. Use for feature,
+  recommended answers, and reuse confirmed planning decisions. Add Graphify
+  when architecture or dependency analysis needs graph traversal. Use for feature,
   extension, architecture and refactor plans within the nine ZChannel modules;
   exclude ZVideoFeedUI and unrelated product areas. Use zvideo-implementation
   when code changes are requested.
@@ -185,6 +186,30 @@ plan. For a concise answer, retain them as short inline labels:
 If a helper fails, replace its success line with the failed command/workflow and
 the reported error. Never claim a tool was used based only on intended use or
 installation.
+
+## Select Graphify when the plan needs relationship analysis
+
+Apply [zvideo-graphify](../zvideo-graphify/SKILL.md#choose-the-tool) automatically
+when the plan needs a map or a path through several components to decide
+architecture, dependency boundaries or an integration flow, and focused
+discovery has not already answered that relationship question. An explicit
+graph/map/path request also selects it. The user need not name Graphify.
+Routine symbol/caller lookups keep the CodeGraph/source workflow above.
+
+Follow the companion's graph reuse and freshness rules: start with the owner
+module, reuse applicable discovery results, and build only missing or stale
+graphs needed for the question. Check important edges against source and
+trace cross-module boundaries with scoped source/CodeGraph; separate module
+graphs do not establish a complete cross-module path. Generated HTML/report
+artifacts stay in the tool cache and do not create planning files in the repo.
+
+If Graphify was used or attempted, add a `Graphify:` line to `Scope and
+Verification` with the module, actual or reused query/result (or failed command),
+reuse or rebuild reason, source freshness and parse/coverage limits. Link
+generated HTML when it exists.
+Carry that evidence and the cache paths into implementation or worker briefs
+so the next stage can reuse it. Report failures and use scoped source fallback
+as described by the companion; Graphify supplements the mandatory tools above.
 
 ## Cover Business and Technical design
 
