@@ -9,7 +9,7 @@ import sys
 def main():
     root = Path(__file__).resolve().parents[1]
     skills = root / "skills"
-    names = {"zvideo-discovery", "zvideo-implementation", "zvideo-technical-planning"}
+    names = {"zvideo-discovery", "zvideo-implementation", "zvideo-technical-planning", "zvideo-graphify"}
     found = {path.parent.name for path in skills.glob("*/SKILL.md")}
     if found != names:
         raise RuntimeError(f"Unexpected skill set: {sorted(found)}")
@@ -33,7 +33,7 @@ def main():
         [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-v"],
         cwd=root, check=True,
     )
-    print("Validated 3 skills, bundled syntax, local links and helper behavior.")
+    print("Validated 4 skills, bundled syntax, local links and helper behavior.")
 
 
 if __name__ == "__main__":

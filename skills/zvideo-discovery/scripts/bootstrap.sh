@@ -7,13 +7,29 @@ Usage: setup.sh --repo /path/to/ZaloApp [options]
   --project                            Install skills in the checkout instead of globally
   --cache-dir /absolute/path            Select a tool cache outside the checkout
   --check                               Check only; no downloads or installs
-  --tools-only                          Prepare/check CodeGraph and Superpowers only
+  --tools-only                          Prepare/check CodeGraph, Superpowers and Graphify only
   -h, --help                            Show this help
 
 On macOS, missing Python 3.9+, Node 22.20.0+/npm, Git and ripgrep are installed
 through Homebrew. Homebrew is installed if needed and may request administrator
 authorization. --check never installs Homebrew or other prerequisites.
 EOF
+}
+
+zchannel_install_graphify_python() {
+  [ "$(uname -s)" = Darwin ] || { echo 'Install Python 3.11.5–3.14 or set ZVIDEO_GRAPHIFY_PYTHON.' >&2; return 1; }
+  zchannel_brew=$(zchannel_find_tool brew || true)
+  if [ -z "$zchannel_brew" ]; then
+    zchannel_install_homebrew >&2 || return 1
+    zchannel_brew=$(zchannel_find_tool brew || true)
+  fi
+  [ -n "$zchannel_brew" ] || { echo 'Homebrew is required to install Graphify Python.' >&2; return 1; }
+  export HOMEBREW_NO_ANALYTICS=1 HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
+  unset HOMEBREW_NO_INSTALL_UPGRADE
+  echo '[BOOTSTRAP] Installing Python 3.12 for Graphify.' >&2
+  "$zchannel_brew" install python@3.12 >&2 || return 1
+  zchannel_python_prefix=$("$zchannel_brew" --prefix python@3.12) || return 1
+  printf '%s/bin/python3.12\n' "$zchannel_python_prefix"
 }
 
 zchannel_parse_options() {

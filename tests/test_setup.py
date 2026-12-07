@@ -53,6 +53,7 @@ for agent in agents:
 
     def seed_tools(self):
         self.seed_superpowers_cache()
+        self.seed_graphify_cache()
         binary = self.cache / "codegraph/bin/codegraph"
         binary.parent.mkdir(parents=True)
         binary.write_text("#!/bin/sh\nprintf '1.6.2\\n'\n")
@@ -131,6 +132,21 @@ class SetupTests(SetupFixture):
         self.assertTrue((self.home / ".agents/skills/zvideo-discovery/SKILL.md").is_file())
         self.assertTrue((self.home / "custom claude/skills/zvideo-discovery/SKILL.md").is_file())
         self.assertTrue((self.home / ".gemini/config/skills/zvideo-discovery/SKILL.md").is_file())
+        for root in (self.home / '.agents/skills', self.home / 'custom claude/skills', self.home / '.gemini/config/skills'):
+            self.assertTrue((root / 'zvideo-graphify/scripts/graphify.py').is_file())
+
+    def test_check_requires_valid_graphify_runtime(self):
+        self.seed_tools()
+        self.seed_git_exclude()
+        shutil.copytree(self.bundle / 'skills', self.home / '.agents/skills')
+        manifest = self.cache / 'graphify/versions/0.9.127/installed.json'
+        manifest.write_text('{}')
+        before = manifest.read_bytes()
+        result = self.setup('--check', '--agent', 'codex')
+        self.assertEqual(result.returncode, 1, result.stderr + result.stdout)
+        self.assertIn('[FAIL] Graphify', result.stdout)
+        self.assertEqual(manifest.read_bytes(), before)
+        self.assertFalse(self.calls.exists())
 
     @unittest.skipUnless(shutil.which("lockf"), "CodeGraph needs macOS lockf")
     def test_project_install_for_all_agents_can_be_checked(self):

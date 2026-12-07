@@ -1,6 +1,6 @@
 # ZChannel Skills
 
-Bộ 3 skill cho Zalo iOS Vertical/ZVideo, cài bằng
+Bộ 4 skill cho Zalo iOS Vertical/ZVideo, cài bằng
 [`skills` CLI](https://github.com/vercel-labs/skills). Repo chứa cả hướng dẫn,
 metadata, script và tài liệu đi kèm của từng skill.
 
@@ -9,11 +9,12 @@ metadata, script và tài liệu đi kèm của từng skill.
 | `zvideo-discovery` | Tìm source, owner, caller và khả năng tái sử dụng trong 9 module ZChannel |
 | `zvideo-technical-planning` | Khảo sát code và lập kế hoạch business/technical ngay trong chat |
 | `zvideo-implementation` | Implement, sửa lỗi, refactor; áp dụng discovery, Superpowers và quy tắc ZBuck |
+| `zvideo-graphify` | Tạo bản đồ HTML và truy vấn knowledge graph cục bộ theo từng module |
 
 ## Setup skill và công cụ
 
 Trong Terminal đang ở checkout ZaloApp và đã có Node/npm, chạy một lệnh để cài
-skill rồi tự chuẩn bị cả CodeGraph và Superpowers:
+skill rồi tự chuẩn bị CodeGraph, Superpowers và Graphify:
 
 ```sh
 npx skills add baoduynndb-ios/zchannel-skill --skill '*' -g -a codex -a claude-code -a antigravity -y && "$HOME/.agents/skills/zvideo-discovery/scripts/setup-tools.sh"
@@ -22,12 +23,14 @@ npx skills add baoduynndb-ios/zchannel-skill --skill '*' -g -a codex -a claude-c
 `skills add` chỉ cài file skill; CLI không chạy hook cài đặt của repo. Phần sau
 `&&` chạy setup được đóng gói trong skill ngay khi bước cài skill thành công.
 Nó tìm checkout hiện tại, tự chuẩn bị Python/Git/ripgrep nếu thiếu, tải hoặc
-dùng lại CodeGraph `1.6.2` và Superpowers `7.0.1`, rồi kiểm tra cả hai. Không cần
+dùng lại CodeGraph `1.6.2`, Superpowers `7.0.1` và Graphify `0.9.127`, rồi kiểm tra
+cả ba. Graphify dùng Python `3.11.5–3.14` trong virtualenv riêng; nếu máy chưa
+có Python tương thích, setup tự cài `python@3.12` bằng Homebrew. Không cần
 chạy các lệnh `ensure` riêng. Lệnh này cài global cho cả ba agent.
 
 Nếu đang ở nơi khác, thêm `--repo /absolute/path/to/ZaloApp` sau `setup-tools.sh`.
 Helper cũng nhận `--cache-dir /absolute/path` và `--check`. Sau khi đã cài skill,
-kiểm tra riêng hai công cụ bằng:
+kiểm tra riêng các công cụ bằng:
 
 ```sh
 "$HOME/.agents/skills/zvideo-discovery/scripts/setup-tools.sh" --check
@@ -66,10 +69,10 @@ Nếu đã có bản clone, chạy trực tiếp:
 ./setup.sh --repo /absolute/path/to/ZaloApp
 ```
 
-Mặc định script cài hoặc cập nhật 3 skill global cho cả Codex, Claude Code và
-Antigravity, chuẩn bị CodeGraph `1.6.2` và 8 workflow Superpowers `7.0.1` đã
-ghim, rồi kiểm tra lại phiên bản,
-hash cache và toàn bộ file skill được cài. Chạy lại sẽ tái sử dụng cache hợp lệ.
+Mặc định script cài hoặc cập nhật 4 skill global cho cả Codex, Claude Code và
+Antigravity, chuẩn bị CodeGraph `1.6.2`, 8 workflow Superpowers `7.0.1` và
+Graphify `0.9.127` đã ghim, rồi kiểm tra lại runtime, hash cache Superpowers
+và toàn bộ file skill được cài. Chạy lại sẽ tái sử dụng cache hợp lệ.
 Nguồn skill khi cài qua `install.sh` được ghi là repo GitHub để các lần cập nhật
 không phụ thuộc thư mục tải tạm. Script bổ sung PATH cho lần chạy hiện tại và
 tìm cả Homebrew chưa có trên PATH. Refresh danh sách skill của agent sau khi cài.
@@ -97,7 +100,7 @@ file hay khác bản bundle đang kiểm tra. Các tích hợp có điều kiệ
 và trả lỗi mà không cài gì. `install.sh` qua mạng không nhận `--check`; dùng
 `setup.sh --check` từ bản clone local để giữ đúng chế độ chỉ đọc.
 
-`--tools-only` chuẩn bị CodeGraph/Superpowers mà giữ nguyên các skill đã cài;
+`--tools-only` chuẩn bị CodeGraph/Superpowers/Graphify mà giữ nguyên các skill đã cài;
 bootstrap chỉ cần Python, Git và ripgrep trong chế độ này.
 `--cache-dir /absolute/path` chọn cache ngoài checkout; khi không truyền, helper
 dùng `ZVIDEO_AGENT_CACHE_DIR`, `XDG_CACHE_HOME` hoặc cache mặc định trên macOS.
@@ -131,7 +134,7 @@ npx skills add https://github.com/baoduynndb-ios/zchannel-skill.git --skill '*' 
 npx skills add git@github.com:baoduynndb-ios/zchannel-skill.git --skill '*' -g -a codex
 ```
 
-Cài đủ 3 skill vì chúng gọi lẫn nhau. Bỏ `-g` để cài theo project; chạy lệnh từ
+Cài đủ 4 skill để setup tìm được các helper companion. Bỏ `-g` để cài theo project; chạy lệnh từ
 root checkout đích. Dùng `--list` để xem danh sách trước khi cài và `-y` khi đã
 chọn xong agent/phạm vi. Có thể thêm `--copy` nếu muốn copy thay cho symlink.
 Các skill Zalo khác như `zcommit`, `zcode-review-ios`, `zmr-review-ios` và
@@ -168,6 +171,7 @@ export ZVIDEO_SKILLS="$HOME/.agents/skills"
 "$ZVIDEO_SKILLS/zvideo-discovery/scripts/zrg.sh" 'ZCHPlayerController' modules/ZChannelVideoPlayer
 "$ZVIDEO_SKILLS/zvideo-discovery/scripts/codegraph.sh" explore ZChannelVideoPlayer ZCHPlayerController
 python3 "$ZVIDEO_SKILLS/zvideo-implementation/scripts/superpowers.py" load using-superpowers
+python3 "$ZVIDEO_SKILLS/zvideo-graphify/scripts/graphify.py" build ZChannelVideoPlayer
 ```
 
 Runtime dùng Node.js 22.20.0+/npm, Git, Python 3.9+ và ripgrep; setup tự chuẩn bị
@@ -179,7 +183,48 @@ CodeGraph ghim phiên bản `1.6.2`. Superpowers ghim `7.0.1`, commit
 `2ce8aa15d05bd57213e6f746f953aafb7ded7a8b`. Helper tải công cụ khi workflow cần
 và lưu ngoài checkout: `~/Library/Caches/ZVideoAgentTools`, hoặc đường dẫn
 tuyệt đối qua `ZVIDEO_AGENT_CACHE_DIR`. Lệnh `npx skills add` đứng riêng chỉ cài
-bộ skill; lệnh ghép với `setup-tools.sh` ở trên chuẩn bị cả hai công cụ ngay.
+bộ skill; lệnh ghép với `setup-tools.sh` ở trên chuẩn bị cả ba công cụ ngay.
+
+## Graphify và CodeGraph
+
+[Graphify](https://github.com/Graphify-Labs/graphify) bổ sung graph HTML,
+query và đường đi giữa các node; CodeGraph tiếp tục là mặc định cho discovery
+symbol/caller và các luồng plan/implement hiện có. Không chạy cả hai index cho
+mọi câu hỏi đơn giản. Graphify là skill riêng `zvideo-graphify`, chỉ dùng khi
+cần Graphify hoặc một bản đồ/truy vấn graph.
+
+Bundle cài package PyPI `graphifyy==0.9.127` trong
+`<tool-cache>/graphify/versions/0.9.127/`, xác thực SHA-256 của wheel gốc khi
+tải và kiểm tra version/import của runtime. Dependency bắc cầu được pip giải
+theo ràng buộc upstream. Không cài package vào Python hệ thống và không thay
+lệnh `codegraph`. Setup không chạy `graphify install`, không đăng ký hook,
+không sửa `AGENTS.md` hoặc cấu hình Codex/Claude/Antigravity. Helper gọi trực
+tiếp dispatcher của bản đã ghim để tránh CLI gốc tự refresh skill cài ở nơi khác.
+
+```sh
+python3 "$HOME/.agents/skills/zvideo-graphify/scripts/graphify.py" check
+python3 "$HOME/.agents/skills/zvideo-graphify/scripts/graphify.py" build ZChannelVideoPlayer
+python3 "$HOME/.agents/skills/zvideo-graphify/scripts/graphify.py" query ZChannelVideoPlayer 'Player' --budget 3000
+python3 "$HOME/.agents/skills/zvideo-graphify/scripts/graphify.py" location ZChannelVideoPlayer
+```
+
+`build` chỉ quét một module thuộc chín module ZChannel bằng local AST,
+`--code-only --no-dedup`, rồi tạo HTML/report qua `cluster-only --no-label`,
+không dùng API/model cho docs/media hoặc đặt tên community. Graph được tách
+theo checkout và module tại
+`<tool-cache>/graphify/graphs/0.9.127/<checkout-id>/<module>/graphify-out/`.
+HTML/report/cache đều nằm ngoài checkout, không tạo `graphify-out` trong source
+và không cần thêm rule ignore cho Graphify. `.codegraph` hiện có vẫn dùng rule
+exclude riêng bên trên. `location` in đường dẫn HTML, JSON và report.
+
+`query`, `path` và `explain` cần graph đã build; chạy lại `build` sau khi source
+thay đổi, hoặc thêm `--force` để quét AST lại toàn bộ module. Graph từng module
+không đảm bảo đủ cạnh xuyên module hay các quan hệ runtime Swift/ObjC; cần xác
+nhận bằng source/CodeGraph. Khi query, dùng tên symbol/label thực tế trong graph.
+
+Để cập nhật bộ skill và áp dụng setup mới, chạy lại lệnh `npx skills add ... &&
+setup-tools.sh` ở đầu README từ checkout ZaloApp. Chỉ chạy `npx skills add`
+không tự cài runtime. Setup chuẩn bị tool nhưng chưa build graph của module.
 
 Quyết định theo task được lưu trong checkout đích theo
 [quy tắc lưu memory](skills/zvideo-technical-planning/references/memory.md).
@@ -193,15 +238,16 @@ python3 scripts/check.py
 ```
 
 Kiểm tra syntax, liên kết nội bộ và test helper với checkout/cache tạm.
-Các test không tải CodeGraph/Superpowers và không build app iOS. Bản đóng gói
-đã được kiểm tra với `skills@1.10.0`: discovery đủ 3 skill, cài cho Codex,
+Các test không tải công cụ thật và không build app iOS. Bản đóng gói
+đã được kiểm tra với `skills@1.10.0`: discovery đủ 4 skill, cài cho Codex,
 Claude Code và Antigravity trong project tạm ở cả chế độ copy và symlink,
 đối chiếu toàn bộ file đi kèm và chạy helper từ bản đã cài. Kiểm tra lại với
 CLI thật bằng các lệnh local ở trên trước mỗi lần phát hành.
 Test setup còn kiểm tra chế độ chỉ đọc, phạm vi global/project, các agent,
 Node cũ, cache sai và lỗi cài đặt. Các nhánh bootstrap máy mới dùng Homebrew,
 sudo và tải xuống giả lập trong thư mục tạm để tránh thay đổi công cụ hệ thống
-của máy chạy test.
+của máy chạy test. Test Graphify kiểm tra phạm vi module, cache ngoài repo,
+graph tách theo checkout, tham số local-only và runtime bị thiếu/hỏng.
 
 Không cần phát hành package npm riêng vì `npx` chạy CLI `skills`, còn skill
 được lấy từ repo GitHub ở trên.

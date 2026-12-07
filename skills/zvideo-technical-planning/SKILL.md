@@ -15,7 +15,7 @@ description: >-
 ## Installed locations
 
 Resolve the loaded `SKILL.md` to its real path and set `ZVIDEO_SKILLS` to the
-absolute directory containing the three installed `zvideo-*` skill folders.
+absolute directory containing the four installed `zvideo-*` skill folders.
 Use that directory for bundled helpers and companion skills; keep the working
 directory inside the target ZaloApp checkout. Helpers find that checkout through
 `git rev-parse --show-toplevel`, or an explicit absolute `ZVIDEO_REPO_ROOT`.
@@ -24,7 +24,7 @@ Never infer the app checkout from the installation directory.
 Before reading or saving task decisions, follow
 [checkout decision storage](references/memory.md).
 The bundled `references/decisions.md` is a seed; task decisions belong to the
-selected checkout memory, never the installed bundle. Install all three skills
+selected checkout memory, never the installed bundle. Install all four skills
 together so companion references resolve.
 
 

@@ -11,7 +11,7 @@ import sys
 
 
 BUNDLE = Path(__file__).resolve().parents[1]
-SKILLS = ("zvideo-discovery", "zvideo-implementation", "zvideo-technical-planning")
+SKILLS = ("zvideo-discovery", "zvideo-implementation", "zvideo-technical-planning", "zvideo-graphify")
 AGENTS = ("codex", "claude-code", "antigravity")
 SKILLS_CLI = "skills@1.10.0"
 
@@ -90,6 +90,7 @@ def verify_tools(environment, repository):
     checks = (
         ("CodeGraph", [str(BUNDLE / "skills/zvideo-discovery/scripts/codegraph.sh"), "check"]),
         ("Superpowers", [sys.executable, "-B", str(BUNDLE / "skills/zvideo-implementation/scripts/superpowers.py"), "check"]),
+        ("Graphify", [sys.executable, "-B", str(BUNDLE / "skills/zvideo-graphify/scripts/graphify.py"), "check"]),
     )
     ready = True
     for label, command in checks:
@@ -129,7 +130,7 @@ def main():
     parser.add_argument("--project", action="store_true", help="install skills in the checkout instead of globally")
     parser.add_argument("--cache-dir", help="absolute tool cache outside the checkout")
     parser.add_argument("--check", action="store_true", help="check only; no install, download or index refresh")
-    parser.add_argument("--tools-only", action="store_true", help="prepare/check CodeGraph and Superpowers without installing skills")
+    parser.add_argument("--tools-only", action="store_true", help="prepare/check all three tools without installing skills")
     arguments = parser.parse_args()
     if sys.version_info < (3, 9):
         raise RuntimeError("Python 3.9+ is required")
@@ -176,6 +177,7 @@ def main():
         for command in (
             [str(BUNDLE / "skills/zvideo-discovery/scripts/codegraph.sh"), "ensure"],
             [sys.executable, "-B", str(BUNDLE / "skills/zvideo-implementation/scripts/superpowers.py"), "ensure"],
+            [sys.executable, "-B", str(BUNDLE / "skills/zvideo-graphify/scripts/graphify.py"), "ensure"],
         ):
             if run(command, environment, repository).returncode:
                 raise RuntimeError(f"Tool setup failed: {Path(command[0]).name}; rerun after resolving the error above")

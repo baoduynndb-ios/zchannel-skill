@@ -14,7 +14,7 @@ description: >
 ## Installed locations
 
 Resolve the loaded `SKILL.md` to its real path and set `ZVIDEO_SKILLS` to the
-absolute directory containing the three installed `zvideo-*` skill folders.
+absolute directory containing the four installed `zvideo-*` skill folders.
 Use that directory for bundled helpers and companion skills; keep the working
 directory inside the target ZaloApp checkout. Helpers find that checkout through
 `git rev-parse --show-toplevel`, or an explicit absolute `ZVIDEO_REPO_ROOT`.
@@ -23,7 +23,7 @@ Never infer the app checkout from the installation directory.
 Before reading or saving task decisions, follow
 [checkout decision storage](../zvideo-technical-planning/references/memory.md).
 The bundled `references/decisions.md` is a seed; task decisions belong to the
-selected checkout memory, never the installed bundle. Install all three skills
+selected checkout memory, never the installed bundle. Install all four skills
 together so companion references resolve.
 
 
@@ -32,6 +32,10 @@ name or invoke a Skill. For a plan-only feature, extension, refactor or
 architecture request, select zvideo-technical-planning, which uses this
 discovery workflow. For any requested code change, select
 zvideo-implementation, which includes discovery before editing.
+
+For a requested Graphify map or graph path, use
+[zvideo-graphify](../zvideo-graphify/SKILL.md) as a companion. CodeGraph remains
+the default discovery tool; do not build both indexes for routine lookups.
 
 ## Scoped tool use
 
@@ -98,7 +102,7 @@ Vertical/ZVideo is a ZBuck group of nine peer directories under modules/:
 
 This bundle is maintained in the separate `zchannel-skill` repository. Use
 the installed copies and their companion resources, rather than assuming a
-module-local skill directory exists. Install all three through `npx skills add`
+module-local skill directory exists. Install all four through `npx skills add`
 as documented in the bundle README. Preserve any existing module adapter links
 unless the user explicitly requests migrating them.
 

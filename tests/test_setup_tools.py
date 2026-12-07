@@ -24,11 +24,11 @@ class InstalledToolSetupTests(SetupFixture):
         self.assertFalse((self.checkout / '.gitignore').exists())
 
     @unittest.skipUnless(shutil.which("lockf"), "CodeGraph needs macOS lockf")
-    def test_installed_helper_prepares_both_tools_without_reinstalling_skills(self):
+    def test_installed_helper_prepares_all_tools_without_reinstalling_skills(self):
         self.seed_tools()
         result = self.setup_tools()
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
-        self.assertIn('CodeGraph and Superpowers are ready.', result.stdout)
+        self.assertIn('CodeGraph, Superpowers and Graphify are ready.', result.stdout)
         self.assertFalse(self.calls.exists())
         self.assertFalse((self.checkout / 'modules/ZChannel/.codegraph').exists())
 
@@ -45,15 +45,22 @@ class InstalledToolSetupTests(SetupFixture):
         self.assertIn('Missing zvideo-implementation', result.stderr)
         self.assertFalse(self.cache.exists())
 
+    def test_missing_graphify_companion_fails_before_changing_cache(self):
+        shutil.rmtree(self.installed / 'zvideo-graphify')
+        result = self.setup_tools()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Missing zvideo-graphify', result.stderr)
+        self.assertFalse(self.cache.exists())
+
     def test_failed_codegraph_setup_does_not_report_success(self):
         helper = self.installed / 'zvideo-discovery/scripts/codegraph.sh'
         helper.write_text('#!/bin/sh\nexit 7\n')
         result = self.setup_tools()
         self.assertEqual(result.returncode, 7)
-        self.assertNotIn('CodeGraph and Superpowers are ready.', result.stdout)
+        self.assertNotIn('CodeGraph, Superpowers and Graphify are ready.', result.stdout)
         self.assertFalse(self.cache.exists())
 
-    def test_explicit_cache_directory_is_used_by_both_tools(self):
+    def test_explicit_cache_directory_is_used_by_all_tools(self):
         self.seed_tools()
         self.seed_git_exclude()
         selected = self.base / 'alternate cache'

@@ -39,7 +39,7 @@ class HelperFixture(unittest.TestCase):
         self.cache = self.base / "tool cache"
         self.environment = {
             key: value for key, value in os.environ.items()
-            if not key.startswith(("ZVIDEO_", "ZCHANNEL_", "CODEGRAPH_", "GIT_"))
+            if not key.startswith(("ZVIDEO_", "ZCHANNEL_", "CODEGRAPH_", "GRAPHIFY_", "GIT_"))
         }
         self.environment.update(ZVIDEO_AGENT_CACHE_DIR=str(self.cache), PYTHONDONTWRITEBYTECODE="1")
 
@@ -64,6 +64,38 @@ class HelperFixture(unittest.TestCase):
             "files": {name: hashlib.sha256((runtime / name).read_bytes()).hexdigest() for name in files},
         }
         (runtime / "installed.json").write_text(json.dumps(manifest))
+        return runtime
+
+    def seed_graphify_cache(self):
+        runtime = self.cache / 'graphify/versions/0.9.127'
+        (runtime / 'bin').mkdir(parents=True)
+        python = runtime / 'bin/python'
+        python.write_text(f'#!{sys.executable}\n' + '''import json, os, pathlib, sys
+code = sys.argv[sys.argv.index('-c') + 1]
+if "version('graphifyy')" in code:
+    print('0.9.127')
+elif 'dispatch_command(sys.argv[1])' in code:
+    args = sys.argv[sys.argv.index('-c') + 2:]
+    log = os.environ.get('ZVIDEO_GRAPHIFY_TEST_LOG')
+    if log:
+        path = pathlib.Path(log)
+        calls = json.loads(path.read_text()) if path.exists() else []
+        calls.append({'args': args, 'cwd': os.getcwd(), 'env': dict(os.environ)})
+        path.write_text(json.dumps(calls))
+    if args[0] == 'extract':
+        out = pathlib.Path(args[args.index('--out') + 1]) / 'graphify-out'
+        out.mkdir(parents=True, exist_ok=True)
+        (out / 'graph.json').write_text('{"nodes":[],"links":[]}')
+    elif args[0] == 'cluster-only':
+        out = pathlib.Path(args[args.index('--graph') + 1]).parent
+        (out / 'graph.html').write_text('<html>fixture</html>')
+        (out / 'GRAPH_REPORT.md').write_text('# Fixture report')
+''')
+        python.chmod(0o755)
+        (runtime / 'installed.json').write_text(json.dumps({
+            'package': 'graphifyy', 'version': '0.9.127',
+            'wheel_sha256': '47db9ff91dabcca9b119019629b6e8644b425a405af3e2a6b73a8d00fba30ef1',
+        }))
         return runtime
 
 

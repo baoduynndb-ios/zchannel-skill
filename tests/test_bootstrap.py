@@ -44,7 +44,7 @@ args = sys.argv[1:]
 with open(os.environ['BOOTSTRAP_LOG'], 'a') as stream:
     stream.write(json.dumps(['brew', *args]) + '\\n')
 prefix = pathlib.Path(os.environ['BREW_PREFIX_FIXTURE'])
-if args == ['--prefix']:
+if args in (['--prefix'], ['--prefix', 'python@3.12']):
     print(prefix)
 elif args[0] in ('install', 'reinstall'):
     if os.environ.get('BREW_FAIL') == '1':
@@ -57,7 +57,7 @@ elif args[0] in ('install', 'reinstall'):
         'git': '#!/bin/sh\\necho "git version 2.50.0"\\n',
         'rg': '#!/bin/sh\\necho "ripgrep 15"\\n',
     }
-    names = {'python': ['python3'], 'node': ['node', 'npm', 'npx'], 'git': ['git'], 'ripgrep': ['rg']}
+    names = {'python': ['python3'], 'python@3.12': ['python3'], 'node': ['node', 'npm', 'npx'], 'git': ['git'], 'ripgrep': ['rg']}
     for package in args[1:]:
         for name in names[package]:
             if name in ('npm', 'npx') and os.environ.get('BREW_OMIT_NPM') == '1' and args[0] == 'install':
@@ -180,6 +180,28 @@ elif args[0] in ('install', 'reinstall'):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(['brew', 'install', 'python', 'node', 'git', 'ripgrep'], self.calls())
         self.assertFalse(list(self.base.glob('zchannel-homebrew.*')))
+
+    def test_graphify_python_bootstrap_installs_supported_formula(self):
+        self.add_brew()
+        result = subprocess.run(
+            ['/bin/sh', '-eu', '-c', '. "$1"; zchannel_install_graphify_python', 'bootstrap',
+             str(ROOT / 'skills/zvideo-discovery/scripts/bootstrap.sh')],
+            env=self.environment, capture_output=True, text=True, timeout=15,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), str(self.prefix / 'bin/python3.12'))
+        self.assertEqual(self.calls(), [['brew', 'install', 'python@3.12'], ['brew', '--prefix', 'python@3.12']])
+
+    def test_failed_graphify_python_bootstrap_propagates_failure(self):
+        self.add_brew()
+        result = subprocess.run(
+            ['/bin/sh', '-eu', '-c', '. "$1"; zchannel_install_graphify_python', 'bootstrap',
+             str(ROOT / 'skills/zvideo-discovery/scripts/bootstrap.sh')],
+            env={**self.environment, 'BREW_FAIL': '1'}, capture_output=True, text=True, timeout=15,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, '')
+        self.assertEqual(self.calls(), [['brew', 'install', 'python@3.12']])
 
 
 if __name__ == '__main__':

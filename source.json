@@ -20,6 +20,15 @@
     "zvideo-technical-planning/references/decisions.md": "9ae2617aa6f407698761daf2a5ca9a5eaa06c9e2a3b8f94419d660dae251f69b",
     "zvideo-technical-planning/references/grilling.md": "6bf51c8968a4f86a06d04a8bea8713e915db4decc628941229379917874728d8"
   },
+  "companions": {
+    "zvideo-graphify": {
+      "source": "https://github.com/Graphify-Labs/graphify",
+      "package": "graphifyy",
+      "version": "0.9.127",
+      "wheel_sha256": "47db9ff91dabcca9b119019629b6e8644b425a405af3e2a6b73a8d00fba30ef1",
+      "adapter": "Locally authored module-scoped adapter; upstream skill and hooks are not vendored"
+    }
+  },
   "adaptations": [
     "Resolve target checkout independently of installed skill location",
     "Resolve helper paths from installed skill directories",
